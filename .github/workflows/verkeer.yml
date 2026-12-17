@@ -1,0 +1,68 @@
+name: Testverkeer
+
+on:
+  # Handmatig starten vanuit GitHub of met: gh workflow run verkeer.yml -f journey=purchase ...
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "sessions of baseline"
+        default: sessions
+      sessions:
+        description: "Aantal sessies (mode sessions)"
+        default: "5"
+      journey:
+        description: "browse, purchase, lead, signup, contact of mix"
+        default: mix
+      consent:
+        description: "accept, reject, none of mix"
+        default: mix
+      scenario:
+        description: "Scenario's, kommagescheiden (leeg = geen)"
+        default: ""
+      minutes:
+        description: "Tijdvak in minuten (mode baseline)"
+        default: "15"
+  # Basisverkeer elk kwartier. Staat uit tot GTM en GA4 in assets/config.js staan:
+  # haal het hekje weg om aan te zetten.
+  # schedule:
+  #   - cron: "*/15 * * * *"
+
+concurrency:
+  group: testverkeer
+  cancel-in-progress: false
+
+jobs:
+  verkeer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install --no-fund --no-audit
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - name: Verkeer sturen
+        env:
+          MODE: ${{ github.event.inputs.mode || 'baseline' }}
+          SESSIONS: ${{ github.event.inputs.sessions || '5' }}
+          JOURNEY: ${{ github.event.inputs.journey || 'mix' }}
+          CONSENT: ${{ github.event.inputs.consent || 'mix' }}
+          SCENARIO: ${{ github.event.inputs.scenario || '' }}
+          MINUTES: ${{ github.event.inputs.minutes || '15' }}
+        run: |
+          ARGS="--run gha-${{ github.run_id }} --quiet"
+          if [ "$MODE" = "baseline" ]; then
+            ARGS="$ARGS --mode baseline --minutes $MINUTES"
+          else
+            ARGS="$ARGS --sessions $SESSIONS --journey $JOURNEY --consent $CONSENT"
+          fi
+          if [ -n "$SCENARIO" ]; then ARGS="$ARGS --scenario $SCENARIO"; fi
+          node runner/run.mjs $ARGS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verkeer-${{ github.run_id }}
+          path: runner/output/
+          retention-days: 14
