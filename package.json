@@ -1,0 +1,13 @@
+{
+  "name": "adh-testlab",
+  "private": true,
+  "type": "module",
+  "description": "Verkeersscript voor de testwebsite van de Adwise Data Hub",
+  "scripts": {
+    "verkeer": "node runner/run.mjs",
+    "baseline": "node runner/run.mjs --mode baseline --minutes 15 --quiet"
+  },
+  "dependencies": {
+    "playwright": "1.66.0"
+  }
+}
