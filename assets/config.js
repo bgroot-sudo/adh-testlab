@@ -4,7 +4,7 @@ window.ADH_CONFIG = {
   siteName: 'Bergwerk Outdoor',
 
   // Web-GTM-container, bijvoorbeeld 'GTM-ABC1234'. Leeg = GTM wordt niet geladen.
-  gtmId: '',
+  gtmId: 'GTM-MW3S4JD3',
 
   // Servercontainer bij Stape, bijvoorbeeld 'https://sgtm.example.com'. Alleen gebruikt
   // in sessies met ?sgtm=1 (Stape gratis: max 10.000 requests per maand).
